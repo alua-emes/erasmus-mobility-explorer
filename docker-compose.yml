@@ -3,7 +3,6 @@ services:
 
   db:
     image: postgres:16
-    container_name: erasmus-postgres
     restart: unless-stopped
 
     environment:
@@ -11,22 +10,25 @@ services:
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
 
+    # Published only for the local notebook. Change POSTGRES_HOST_PORT in .env
+    # if port 5432 is already used on your machine.
     ports:
-      - "127.0.0.1:5432:5432"
+      - "127.0.0.1:${POSTGRES_HOST_PORT:-5432}:5432"
 
     volumes:
       - postgres_data:/var/lib/postgresql/data
-      - ./sql:/sql:ro
 
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      # -h localhost checks the TCP listener, not only the Unix socket
+      # used by the temporary server during first-time initialisation.
+      test: ["CMD-SHELL", "pg_isready -h localhost -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
       interval: 5s
       timeout: 5s
       retries: 10
+      start_period: 10s
 
   pipeline:
     build: .
-    container_name: erasmus-pipeline
 
     depends_on:
       db:

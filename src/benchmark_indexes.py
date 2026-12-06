@@ -4,6 +4,7 @@ import statistics
 import time
 
 from database import ROOT, get_connection
+from validation import REFERENCE_TOTALS
 
 
 OUTPUT_DIR = ROOT / "data/processed/sql"
@@ -67,7 +68,7 @@ def benchmark_indexes():
 
             cur.execute("SELECT COUNT(*) FROM mobility;")
 
-            if cur.fetchone()[0] != 588109:
+            if cur.fetchone()[0] != REFERENCE_TOTALS[0]:
                 raise ValueError("Full dataset required")
 
             cur.execute("ANALYZE mobility;")

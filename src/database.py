@@ -15,7 +15,13 @@ def get_connection():
 
     return psycopg.connect(
         host=os.getenv("POSTGRES_HOST", "127.0.0.1"),
-        port=int(os.getenv("POSTGRES_PORT", "5432")),
+        # Inside Docker, POSTGRES_PORT is set by docker-compose.yml.
+        # On the host (notebook), the published POSTGRES_HOST_PORT is used.
+        port=int(
+            os.getenv("POSTGRES_PORT")
+            or os.getenv("POSTGRES_HOST_PORT")
+            or "5432"
+        ),
         dbname=os.environ["POSTGRES_DB"],
         user=os.environ["POSTGRES_USER"],
         password=os.environ["POSTGRES_PASSWORD"],

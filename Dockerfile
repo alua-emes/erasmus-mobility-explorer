@@ -5,7 +5,7 @@ WORKDIR /app
 
 ENV PYTHONUNBUFFERED=1
 
-RUN pip install --no-cache-dir uv
+RUN pip install --no-cache-dir uv==0.13.13
 
 COPY pyproject.toml uv.lock ./
 

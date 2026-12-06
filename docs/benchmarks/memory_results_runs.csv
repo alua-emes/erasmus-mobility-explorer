@@ -1,0 +1,7 @@
+run,script,container,cgroup_peak_bytes,docker_stats_max_bytes,docker_stats_samples,run_seconds
+1,src/pipeline.py,pipeline,115568640,,,6.012
+1,src/pipeline.py,db,300969984,121425100,4,6.012
+2,src/pipeline.py,pipeline,36249600,,,5.099
+2,src/pipeline.py,db,279937024,113455923,4,5.099
+3,src/pipeline.py,pipeline,36360192,,,4.88
+3,src/pipeline.py,db,173838336,110624768,3,4.88

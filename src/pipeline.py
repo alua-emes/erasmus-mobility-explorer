@@ -5,6 +5,8 @@ from database import ROOT, get_connection
 from load_database import load_data
 from run_analysis import run_analysis
 from download_data import ensure_dataset
+from validation import REFERENCE_TOTALS, validate_database
+
 
 def initialize_database():
 
@@ -19,38 +21,9 @@ def initialize_database():
     print("Database schema initialized.")
 
 
-def validate_database():
+def validate_loaded_data():
 
-    query = """
-        SELECT
-            COUNT(*),
-            SUM(count),
-            COUNT(*) FILTER (
-                WHERE same_country = FALSE
-            ),
-            SUM(count) FILTER (
-                WHERE same_country = FALSE
-            )
-        FROM mobility;
-    """
-
-    expected = (
-        588109,
-        2554116,
-        587225,
-        2551560,
-    )
-
-    with get_connection() as conn:
-        with conn.cursor() as cur:
-
-            cur.execute(query)
-            actual = cur.fetchone()
-
-    if actual != expected:
-        raise ValueError(
-            f"Validation failed: {actual}"
-        )
+    actual = validate_database(REFERENCE_TOTALS)
 
     print("Database validation passed.")
     print(f"Total records: {actual[0]:,}")
@@ -66,7 +39,7 @@ def main():
     print("=" * 50)
     print("ERASMUS+ MOBILITY DATA PIPELINE")
     print("=" * 50)
-    
+
     print("[1/5] Checking dataset...")
     ensure_dataset()
 
@@ -77,7 +50,7 @@ def main():
     load_data()
 
     print("\n[4/5] Validating database...")
-    validate_database()
+    validate_loaded_data()
 
     print("\n[5/5] Running SQL analysis...")
     run_analysis()

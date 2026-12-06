@@ -4,7 +4,7 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data/processed/mobility_clean.csv"
-REPORTS = ROOT / "docs"
+REPORTS = ROOT / "legacy"
 REPORTS.mkdir(exist_ok=True)
 
 df = pd.read_csv(DATA)
