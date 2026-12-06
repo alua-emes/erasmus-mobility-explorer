@@ -11,6 +11,7 @@ from database import ROOT, get_connection
 from load_database import DATA_PATH, load_data
 from run_analysis import run_analysis
 from pipeline import initialize_database
+from validation import expected_metrics, validate_database
 
 
 OUTPUT_DIR = ROOT / "data/processed/sql"
@@ -68,65 +69,9 @@ def prepare_samples(temp_dir):
     return samples
 
 
-def expected_metrics(data_path):
-
-    records = 0
-    total_mobility = 0
-    international_records = 0
-    international_mobility = 0
-
-    with data_path.open(
-        encoding="utf-8-sig", newline=""
-    ) as file:
-
-        reader = csv.DictReader(file, delimiter=";")
-
-        for row in reader:
-
-            count = int(row["COUNT"])
-
-            records += 1
-            total_mobility += count
-
-            if row["ORIGIN"][:2] != row["DESTINATION"][:2]:
-
-                international_records += 1
-                international_mobility += count
-
-    return (
-        records,
-        total_mobility,
-        international_records,
-        international_mobility,
-    )
-
-
 def validate_sample(expected):
 
-    with get_connection() as conn:
-        with conn.cursor() as cur:
-
-            cur.execute("""
-                SELECT
-                    COUNT(*),
-                    COALESCE(SUM(count), 0),
-                    COUNT(*) FILTER (
-                        WHERE same_country = FALSE
-                    ),
-                    COALESCE(SUM(count) FILTER (
-                        WHERE same_country = FALSE
-                    ), 0)
-                FROM mobility;
-            """)
-
-            actual = cur.fetchone()
-
-    if actual != expected:
-        raise ValueError(
-            f"Validation failed: {actual} != {expected}"
-        )
-
-    return actual[0]
+    return validate_database(expected)[0]
 
 
 def measure_disk():

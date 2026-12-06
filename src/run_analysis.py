@@ -20,11 +20,17 @@ def run_analysis(output_dir=OUTPUT_DIR):
 
     output_dir.mkdir(parents=True, exist_ok=True)
 
+    # Drop full-line "--" comments before splitting on ";",
+    # so a semicolon inside a comment cannot break a query.
+    sql_text = "\n".join(
+        line
+        for line in SQL_PATH.read_text(encoding="utf-8").splitlines()
+        if not line.lstrip().startswith("--")
+    )
+
     queries = [
         query.strip()
-        for query in SQL_PATH.read_text(
-            encoding="utf-8"
-        ).split(";")
+        for query in sql_text.split(";")
         if query.strip()
     ]
 

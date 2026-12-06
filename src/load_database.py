@@ -38,7 +38,7 @@ def load_data(data_path=DATA_PATH):
             )
 
             # Load records using PostgreSQL COPY
-            with data_path.open(    
+            with data_path.open(
                 "r",
                 encoding="utf-8-sig",
                 newline=""
@@ -83,7 +83,11 @@ def load_data(data_path=DATA_PATH):
             cur.execute("SELECT COUNT(*) FROM mobility;")
             database_rows = cur.fetchone()[0]
 
-            assert database_rows == rows_loaded
+            if database_rows != rows_loaded:
+                raise RuntimeError(
+                    f"Row count mismatch: read {rows_loaded:,} rows, "
+                    f"database contains {database_rows:,}"
+                )
 
         conn.commit()
 
