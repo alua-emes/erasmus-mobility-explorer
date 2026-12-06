@@ -1,0 +1,1475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Erasmus+ Mobility Explorer — CIDS Project Dashboard</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <!-- Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            navy: {
+              950: '#081226',
+              900: '#0f1f3d',
+              800: '#162d56',
+              700: '#1e3f78',
+              600: '#27539e',
+            },
+            teal: {
+              700: '#0f766e',
+              600: '#0d9488',
+              500: '#14b8a6',
+              100: '#ccfbf1',
+              50: '#f0fdfa',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #f4f7fa;
+      color: #0f172a;
+    }
+    .tab-btn {
+      transition: all 0.2s ease;
+    }
+    .tab-btn.active {
+      background-color: #0f1f3d;
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(15, 31, 61, 0.18);
+    }
+    .arch-node {
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+    .arch-node:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 25px -5px rgba(15, 31, 61, 0.12);
+    }
+    .arch-node.selected {
+      border-color: #0d9488;
+      background-color: #f0fdfa;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased">
+
+  <!-- Top Academic Header -->
+  <header class="bg-gradient-to-r from-navy-950 via-navy-900 to-navy-800 text-white border-b border-navy-700/60 shadow-lg">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div>
+          <div class="flex flex-wrap items-center gap-2 mb-2">
+            <span class="px-2.5 py-0.5 text-xs font-semibold tracking-wider uppercase bg-teal-600/30 text-teal-100 border border-teal-500/40 rounded-full">
+              LUISS Guido Carli University • 2026–2027
+            </span>
+            <span class="px-2.5 py-0.5 text-xs font-medium bg-white/10 text-slate-200 rounded-full">
+              Computational Infrastructures for Data Science (CIDS)
+            </span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
+            Erasmus+ Mobility Explorer
+          </h1>
+          <p class="text-slate-300 text-sm sm:text-base mt-1 max-w-3xl">
+            Design, containerized implementation, and empirical performance evaluation of a reproducible PostgreSQL + Python data pipeline (2014–2023).
+          </p>
+        </div>
+
+        <div class="bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-xs sm:text-sm backdrop-blur-sm shrink-0">
+          <div class="flex items-center justify-between gap-6 mb-1">
+            <span class="text-slate-400">Author</span>
+            <span class="font-semibold text-white">Alua Ilyassova <span class="text-teal-400 font-normal">(Individual)</span></span>
+          </div>
+          <div class="flex items-center justify-between gap-6 mb-1">
+            <span class="text-slate-400">Lecturer</span>
+            <span class="font-medium text-slate-200">Prof. Vincenzo Lomonaco</span>
+          </div>
+          <div class="flex items-center justify-between gap-6">
+            <span class="text-slate-400">Dataset</span>
+            <span class="font-mono text-xs text-teal-300">Zenodo v1.1 (CC BY 4.0)</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <nav class="mt-6 flex flex-wrap gap-2 bg-navy-950/60 p-1.5 rounded-xl border border-white/10" role="tablist" aria-label="Dashboard sections">
+        <button onclick="switchTab('overview')" id="tab-btn-overview" class="tab-btn active flex-1 sm:flex-none px-4 py-2.5 rounded-lg text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 cursor-pointer" role="tab" aria-selected="true">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+          <span>1. Overview &amp; Architecture</span>
+        </button>
+        <button onclick="switchTab('domain')" id="tab-btn-domain" class="tab-btn text-slate-300 hover:text-white hover:bg-white/10 flex-1 sm:flex-none px-4 py-2.5 rounded-lg text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 cursor-pointer" role="tab" aria-selected="false">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          <span>2. Erasmus+ Domain Results (2014–2023)</span>
+        </button>
+        <button onclick="switchTab('scalability')" id="tab-btn-scalability" class="tab-btn text-slate-300 hover:text-white hover:bg-white/10 flex-1 sm:flex-none px-4 py-2.5 rounded-lg text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 cursor-pointer" role="tab" aria-selected="false">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
+          <span>3. Pipeline Performance &amp; Scalability</span>
+        </button>
+        <button onclick="switchTab('optimization')" id="tab-btn-optimization" class="tab-btn text-slate-300 hover:text-white hover:bg-white/10 flex-1 sm:flex-none px-4 py-2.5 rounded-lg text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 cursor-pointer" role="tab" aria-selected="false">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+          <span>4. Memory &amp; Index Optimization</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content Area -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+    <!-- =================================================================== -->
+    <!-- TAB 1: OVERVIEW & ARCHITECTURE                                      -->
+    <!-- =================================================================== -->
+    <section id="panel-overview" class="space-y-8">
+      <!-- 6 Executive KPI Cards -->
+      <div>
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-lg font-bold text-navy-900">Executive System &amp; Workload Metrics</h2>
+          <span class="text-xs font-medium text-slate-500">Full dataset • 3-run benchmark averages</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <!-- KPI 1 -->
+          <div class="bg-white rounded-xl p-5 border border-slate-200/90 shadow-sm hover:border-teal-500/50 transition">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Database Records</span>
+              <span class="p-2 bg-navy-900/5 text-navy-800 rounded-lg font-mono text-xs font-semibold">NUTS OD-Year</span>
+            </div>
+            <div class="mt-3 text-3xl font-extrabold text-navy-900 font-mono">588,109</div>
+            <p class="mt-1.5 text-xs text-slate-600">
+              100% structural validation pass • <span class="font-medium text-teal-700">17.44 MiB</span> source CSV
+            </p>
+          </div>
+
+          <!-- KPI 2 -->
+          <div class="bg-white rounded-xl p-5 border border-slate-200/90 shadow-sm hover:border-teal-500/50 transition">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Movements</span>
+              <span class="p-2 bg-navy-900/5 text-navy-800 rounded-lg font-mono text-xs font-semibold">2014–2023</span>
+            </div>
+            <div class="mt-3 text-3xl font-extrabold text-navy-900 font-mono">2,554,116</div>
+            <p class="mt-1.5 text-xs text-slate-600">
+              Includes <span class="font-medium text-slate-800">2,556</span> domestic movements (884 rows, 0.10%)
+            </p>
+          </div>
+
+          <!-- KPI 3 -->
+          <div class="bg-white rounded-xl p-5 border border-slate-200/90 shadow-sm hover:border-teal-500/50 transition">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">International Movements</span>
+              <span class="p-2 bg-teal-50 text-teal-700 rounded-lg font-mono text-xs font-semibold">99.90% Share</span>
+            </div>
+            <div class="mt-3 text-3xl font-extrabold text-teal-700 font-mono">2,551,560</div>
+            <p class="mt-1.5 text-xs text-slate-600">
+              Across <span class="font-medium text-slate-800">587,225</span> cross-border regional records &amp; 37 countries
+            </p>
+          </div>
+
+          <!-- KPI 4 -->
+          <div class="bg-white rounded-xl p-5 border border-slate-200/90 shadow-sm hover:border-teal-500/50 transition">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Mean Full-Scale Pipeline</span>
+              <span class="p-2 bg-navy-900/5 text-navy-800 rounded-lg font-mono text-xs font-semibold">COPY + 4 SQL</span>
+            </div>
+            <div class="mt-3 text-3xl font-extrabold text-navy-900 font-mono">3.303 s</div>
+            <p class="mt-1.5 text-xs text-slate-600">
+              Range: <span class="font-mono">3.176–3.493 s</span> • Loading takes 2.838 s (85.9%)
+            </p>
+          </div>
+
+          <!-- KPI 5 -->
+          <div class="bg-white rounded-xl p-5 border border-slate-200/90 shadow-sm hover:border-teal-500/50 transition">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Peak PostgreSQL RAM</span>
+              <span class="p-2 bg-navy-900/5 text-navy-800 rounded-lg font-mono text-xs font-semibold">7.57 GiB Cap</span>
+            </div>
+            <div class="mt-3 text-2xl sm:text-3xl font-extrabold text-navy-900 font-mono">109.83 <span class="text-base font-semibold text-slate-500">MiB</span></div>
+            <p class="mt-1.5 text-xs text-slate-600">
+              <span class="font-medium text-slate-800">docker stats</span> mean (<span class="font-mono">239.93 MiB</span> cgroup w/ page cache)
+            </p>
+          </div>
+
+          <!-- KPI 6 -->
+          <div class="bg-white rounded-xl p-5 border border-slate-200/90 shadow-sm hover:border-teal-500/50 transition">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Selective Index Speedup</span>
+              <span class="p-2 bg-teal-50 text-teal-700 rounded-lg font-mono text-xs font-semibold">Partial Index</span>
+            </div>
+            <div class="mt-3 text-3xl font-extrabold text-teal-700 font-mono">323.03×</div>
+            <p class="mt-1.5 text-xs text-slate-600">
+              Server execution: <span class="font-mono">23.689 ms &rarr; 0.0733 ms</span> (+3.984 MiB)
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive System Architecture Flow Diagram -->
+      <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-6">
+          <div>
+            <h2 class="text-lg font-bold text-navy-900">Containerized System Architecture Flow</h2>
+            <p class="text-xs sm:text-sm text-slate-600">Click any stage below to inspect technical implementation details, protocols, and design trade-offs.</p>
+          </div>
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-navy-900 text-white self-start">
+            <span class="w-2 h-2 rounded-full bg-teal-400 animate-pulse"></span>
+            docker compose up --build
+          </span>
+        </div>
+
+        <!-- Architecture Nodes Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-5 gap-3 items-stretch">
+          <!-- Stage 1 -->
+          <button onclick="selectArchNode(0)" id="arch-node-0" class="arch-node selected text-left p-4 rounded-xl border-2 border-slate-200 bg-slate-50/60 flex flex-col justify-between cursor-pointer">
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-slate-200 text-slate-700">External Source</span>
+                <span class="font-mono text-xs text-slate-400">01</span>
+              </div>
+              <h3 class="font-bold text-navy-900 text-sm">Zenodo v1.1 CSV + MD5</h3>
+              <p class="text-xs text-slate-600 mt-1">HTTPS automated fetch with cryptographic integrity check.</p>
+            </div>
+            <div class="mt-3 pt-2 border-t border-slate-200/80 font-mono text-[11px] text-teal-700 truncate">
+              MD5: 048259d0...aee0d8
+            </div>
+          </button>
+
+          <!-- Stage 2 -->
+          <button onclick="selectArchNode(1)" id="arch-node-1" class="arch-node text-left p-4 rounded-xl border-2 border-slate-200 bg-slate-50/60 flex flex-col justify-between cursor-pointer">
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-navy-900 text-white">Container 1</span>
+                <span class="font-mono text-xs text-slate-400">02</span>
+              </div>
+              <h3 class="font-bold text-navy-900 text-sm">Python 3.12 Pipeline</h3>
+              <p class="text-xs text-slate-600 mt-1">5-stage orchestrator using <code class="font-mono text-[11px]">uv --locked</code> &amp; streaming <code class="font-mono text-[11px]">COPY</code>.</p>
+            </div>
+            <div class="mt-3 pt-2 border-t border-slate-200/80 font-mono text-[11px] text-navy-700">
+              Image: 405 MB (97.3 MB content)
+            </div>
+          </button>
+
+          <!-- Stage 3 -->
+          <button onclick="selectArchNode(2)" id="arch-node-2" class="arch-node text-left p-4 rounded-xl border-2 border-slate-200 bg-slate-50/60 flex flex-col justify-between cursor-pointer">
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-navy-900 text-white">Container 2</span>
+                <span class="font-mono text-xs text-slate-400">03</span>
+              </div>
+              <h3 class="font-bold text-navy-900 text-sm">PostgreSQL 16 DB</h3>
+              <p class="text-xs text-slate-600 mt-1">Relational schema, CHECK/UNIQUE constraints, generated columns &amp; volume.</p>
+            </div>
+            <div class="mt-3 pt-2 border-t border-slate-200/80 font-mono text-[11px] text-navy-700">
+              db:5432 • 85.58 MiB on disk
+            </div>
+          </button>
+
+          <!-- Stage 4 -->
+          <button onclick="selectArchNode(3)" id="arch-node-3" class="arch-node text-left p-4 rounded-xl border-2 border-slate-200 bg-slate-50/60 flex flex-col justify-between cursor-pointer">
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-teal-700 text-white">SQL Outputs</span>
+                <span class="font-mono text-xs text-slate-400">04</span>
+              </div>
+              <h3 class="font-bold text-navy-900 text-sm">4 Analytical CSVs</h3>
+              <p class="text-xs text-slate-600 mt-1">Exported to host <code class="font-mono text-[11px]">data/processed/sql/</code> (&lt; 90 ms per query).</p>
+            </div>
+            <div class="mt-3 pt-2 border-t border-slate-200/80 font-mono text-[11px] text-teal-700">
+              10 / 37 / 37 / 1,217 rows
+            </div>
+          </button>
+
+          <!-- Stage 5 -->
+          <button onclick="selectArchNode(4)" id="arch-node-4" class="arch-node text-left p-4 rounded-xl border-2 border-slate-200 bg-slate-50/60 flex flex-col justify-between cursor-pointer">
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-slate-200 text-slate-700">Verification</span>
+                <span class="font-mono text-xs text-slate-400">05</span>
+              </div>
+              <h3 class="font-bold text-navy-900 text-sm">Local Jupyter + Pandas</h3>
+              <p class="text-xs text-slate-600 mt-1">Independent pandas recalculation &amp; <code class="font-mono text-[11px]">assert_frame_equal</code> check.</p>
+            </div>
+            <div class="mt-3 pt-2 border-t border-slate-200/80 font-mono text-[11px] text-teal-700">
+              4/4 SQL Tables Verified PASS
+            </div>
+          </button>
+        </div>
+
+        <!-- Architecture Inspector Box -->
+        <div id="arch-detail-box" class="mt-5 p-4 sm:p-5 rounded-xl bg-navy-950 text-slate-200 border border-navy-800">
+          <!-- Populated dynamically via JS -->
+        </div>
+      </div>
+
+      <!-- CIDS 5-Requirement Compliance & Research Question -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Research Question & Scope -->
+        <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-6 flex flex-col justify-between">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-teal-700">Core Research Question</span>
+            <h3 class="text-lg font-bold text-navy-900 mt-1">Domain &amp; Systems Inquiry</h3>
+            <blockquote class="mt-3 pl-3.5 border-l-4 border-teal-500 text-sm text-slate-700 italic leading-relaxed">
+              “Which countries send and receive the most Erasmus+ mobility participants, how did international mobility change from 2014 to 2023, and how efficiently can a PostgreSQL-based pipeline process the aggregated mobility records?”
+            </blockquote>
+            <div class="mt-5 space-y-2.5 text-xs text-slate-600">
+              <div class="flex justify-between py-1.5 border-b border-slate-100">
+                <span class="font-medium text-slate-800">Unit of Analysis</span>
+                <span>Regional OD-Year movements (NUTS)</span>
+              </div>
+              <div class="flex justify-between py-1.5 border-b border-slate-100">
+                <span class="font-medium text-slate-800">Domestic Filter</span>
+                <span>Retained in DB; excluded in intl. SQL</span>
+              </div>
+              <div class="flex justify-between py-1.5">
+                <span class="font-medium text-slate-800">Fresh-Clone Cold Run</span>
+                <span class="font-mono text-navy-900 font-semibold">10.409 s (incl. download)</span>
+              </div>
+            </div>
+          </div>
+          <div class="mt-6 pt-4 border-t border-slate-100 text-xs text-slate-500">
+            Repo: <span class="font-mono text-navy-700">github.com/alua-emes/erasmus-mobility-explorer</span>
+          </div>
+        </div>
+
+        <!-- CIDS 5 Mandatory Requirements Checklist -->
+        <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200/90 shadow-sm p-6">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h3 class="text-lg font-bold text-navy-900">CIDS Mandatory 5-Requirement Compliance</h3>
+              <p class="text-xs text-slate-500">Verified against Lecture 15 Project Evaluation Rubric</p>
+            </div>
+            <span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+              5 / 5 Complete
+            </span>
+          </div>
+
+          <div class="divide-y divide-slate-100">
+            <div class="py-3 flex items-start gap-3.5">
+              <span class="mt-0.5 w-6 h-6 rounded-full bg-teal-600 text-white flex items-center justify-center text-xs font-bold shrink-0">1</span>
+              <div>
+                <h4 class="text-sm font-bold text-navy-900">GitHub Repository &amp; Development History</h4>
+                <p class="text-xs text-slate-600 mt-0.5">Public repository tracking progression from initial exploration (<code class="font-mono">legacy/</code>) to locked containerized pipeline, SQL scripts, and benchmark logs.</p>
+              </div>
+            </div>
+
+            <div class="py-3 flex items-start gap-3.5">
+              <span class="mt-0.5 w-6 h-6 rounded-full bg-teal-600 text-white flex items-center justify-center text-xs font-bold shrink-0">2</span>
+              <div>
+                <h4 class="text-sm font-bold text-navy-900">Reproducible README &amp; Fresh-Clone Verification</h4>
+                <p class="text-xs text-slate-600 mt-0.5">Step-by-step instructions verified on 19 Nov 2026 via a clean clone and fresh PostgreSQL volume with <code class="font-mono">.env.example</code> configuration.</p>
+              </div>
+            </div>
+
+            <div class="py-3 flex items-start gap-3.5">
+              <span class="mt-0.5 w-6 h-6 rounded-full bg-teal-600 text-white flex items-center justify-center text-xs font-bold shrink-0">3</span>
+              <div>
+                <h4 class="text-sm font-bold text-navy-900">Database Selection &amp; Rationale (PostgreSQL 16)</h4>
+                <p class="text-xs text-slate-600 mt-0.5">Chosen over NoSQL because all 588,109 observations share a uniform 5-column schema benefiting from <code class="font-mono">CHECK</code>/<code class="font-mono">UNIQUE</code> constraints, stored generated columns, <code class="font-mono">COPY</code> bulk ingestion, and CTE aggregations.</p>
+              </div>
+            </div>
+
+            <div class="py-3 flex items-start gap-3.5">
+              <span class="mt-0.5 w-6 h-6 rounded-full bg-teal-600 text-white flex items-center justify-center text-xs font-bold shrink-0">4</span>
+              <div>
+                <h4 class="text-sm font-bold text-navy-900">One-Command Container Orchestration</h4>
+                <p class="text-xs text-slate-600 mt-0.5"><code class="font-mono">docker compose up --build</code> launches <code class="font-mono">db</code> (with <code class="font-mono">pg_isready</code> healthcheck &amp; persistent volume) and <code class="font-mono">pipeline</code> (exits cleanly with code 0 after exporting CSVs).</p>
+              </div>
+            </div>
+
+            <div class="py-3 flex items-start gap-3.5">
+              <span class="mt-0.5 w-6 h-6 rounded-full bg-teal-600 text-white flex items-center justify-center text-xs font-bold shrink-0">5</span>
+              <div>
+                <h4 class="text-sm font-bold text-navy-900">Empirical Measurements (Time, Memory, Disk &amp; Growth)</h4>
+                <p class="text-xs text-slate-600 mt-0.5">Evaluated across 25%, 50%, and 100% fractions (3 runs each), 3 full-scale container peak memory runs (<code class="font-mono">cgroup</code> + <code class="font-mono">docker stats</code>), disk footprint ratios, and a partial composite index experiment.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 2: ERASMUS+ DOMAIN RESULTS (2014–2023)                          -->
+    <!-- =================================================================== -->
+    <section id="panel-domain" class="hidden space-y-8">
+      <!-- Annual Mobility Trend Chart -->
+      <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+          <div>
+            <h2 class="text-lg font-bold text-navy-900">Annual International Erasmus+ Mobility (2014–2023)</h2>
+            <p class="text-xs sm:text-sm text-slate-600">
+              Total <span class="font-semibold text-navy-900">2,551,560</span> international movements across 10 years • Highlighting the 2020 COVID-19 shock (-47.6%) and 92.8% recovery by 2023.
+            </p>
+          </div>
+          <div class="inline-flex rounded-lg bg-slate-100 p-1 self-start">
+            <button onclick="setAnnualChartType('bar')" id="btn-annual-bar" class="px-3 py-1.5 rounded-md text-xs font-semibold bg-navy-900 text-white cursor-pointer">Bar + Trend</button>
+            <button onclick="setAnnualChartType('line')" id="btn-annual-line" class="px-3 py-1.5 rounded-md text-xs font-semibold text-slate-600 hover:text-navy-900 cursor-pointer">Line Area</button>
+          </div>
+        </div>
+
+        <div class="h-80 w-full">
+          <canvas id="annualMobilityChart"></canvas>
+        </div>
+
+        <div class="mt-4 grid grid-cols-2 sm:grid-cols-4 gap-3 pt-4 border-t border-slate-100 text-xs">
+          <div class="p-3 rounded-lg bg-slate-50">
+            <span class="text-slate-500 block">Pre-Pandemic Peak (2019)</span>
+            <span class="font-mono font-bold text-navy-900 text-sm">299,401 movements</span>
+          </div>
+          <div class="p-3 rounded-lg bg-rose-50/70 border border-rose-100">
+            <span class="text-rose-700 block">2020 Pandemic Shock</span>
+            <span class="font-mono font-bold text-rose-800 text-sm">156,916 (-47.6%)</span>
+          </div>
+          <div class="p-3 rounded-lg bg-teal-50/70 border border-teal-100">
+            <span class="text-teal-800 block">2023 Recovery Level</span>
+            <span class="font-mono font-bold text-teal-800 text-sm">277,771 (92.8% of 2019)</span>
+          </div>
+          <div class="p-3 rounded-lg bg-slate-50">
+            <span class="text-slate-500 block">10-Year Annual Mean</span>
+            <span class="font-mono font-bold text-navy-900 text-sm">255,156 / year</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Country Flows & Net Balance Chart -->
+      <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+          <div>
+            <h2 class="text-lg font-bold text-navy-900">Top 10 Countries: Incoming, Outgoing &amp; Net Balance</h2>
+            <p class="text-xs sm:text-sm text-slate-600">
+              Spain leads incoming mobility (397,720), France leads outgoing (366,996), and the UK holds the largest positive net balance (+73,466).
+            </p>
+          </div>
+          <div class="inline-flex rounded-lg bg-slate-100 p-1 self-start">
+            <button onclick="setCountryChartMode('inout')" id="btn-country-inout" class="px-3 py-1.5 rounded-md text-xs font-semibold bg-navy-900 text-white cursor-pointer">Incoming vs Outgoing</button>
+            <button onclick="setCountryChartMode('net')" id="btn-country-net" class="px-3 py-1.5 rounded-md text-xs font-semibold text-slate-600 hover:text-navy-900 cursor-pointer">Net Balance (I - O)</button>
+          </div>
+        </div>
+
+        <div class="h-96 w-full">
+          <canvas id="countryBalanceChart"></canvas>
+        </div>
+      </div>
+
+      <!-- Bilateral Network Metrics & Top Corridors + NMBI Caveat -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Network Summary & NMBI Caveat -->
+        <div class="space-y-6">
+          <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-6">
+            <h3 class="text-base font-bold text-navy-900 mb-4">Bilateral Network Topology</h3>
+            <div class="grid grid-cols-2 gap-3">
+              <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-100">
+                <div class="text-xs text-slate-500">Active Countries</div>
+                <div class="text-2xl font-extrabold text-navy-900 font-mono mt-1">37</div>
+              </div>
+              <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-100">
+                <div class="text-xs text-slate-500">Directional Pairs</div>
+                <div class="text-2xl font-extrabold text-navy-900 font-mono mt-1">1,217</div>
+              </div>
+              <div class="p-3.5 rounded-xl bg-teal-50/70 border border-teal-100">
+                <div class="text-xs text-teal-800">Network Density</div>
+                <div class="text-2xl font-extrabold text-teal-700 font-mono mt-1">95.95%</div>
+                <div class="text-[11px] text-teal-700 mt-0.5">639 / 666 unordered</div>
+              </div>
+              <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-100">
+                <div class="text-xs text-slate-500">Mean Reciprocity</div>
+                <div class="text-2xl font-extrabold text-navy-900 font-mono mt-1">0.537</div>
+                <div class="text-[11px] text-slate-500 mt-0.5">Pairwise symmetry</div>
+              </div>
+            </div>
+            <div class="mt-4 p-3 rounded-xl bg-navy-900 text-white text-xs flex items-center justify-between">
+              <span>Largest Combined Bilateral Pair:</span>
+              <span class="font-mono font-bold text-teal-300">ES &harr; IT: 179,968</span>
+            </div>
+          </div>
+
+          <!-- Methodological Caveat on NMBI -->
+          <div class="bg-amber-50/80 rounded-2xl border border-amber-200/90 p-5">
+            <div class="flex items-center gap-2 text-amber-900 font-bold text-sm">
+              <svg class="w-5 h-5 text-amber-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+              <span>Methodological Caveat: NMBI Scale Sensitivity</span>
+            </div>
+            <p class="text-xs text-amber-900/90 mt-2 leading-relaxed">
+              The Normalized Mobility Balance Index <code class="font-mono bg-amber-100 px-1 rounded">NMBI = (I - O) / (I + O)</code> is scale-free, meaning extremes are dominated by low-volume countries:
+            </p>
+            <ul class="mt-2.5 space-y-1.5 text-xs text-amber-950">
+              <li class="flex justify-between bg-white/70 px-2.5 py-1.5 rounded border border-amber-200/60">
+                <span><strong>Switzerland (CH):</strong> 2,011 in / 1 out</span>
+                <span class="font-mono font-bold text-teal-700">+0.999</span>
+              </li>
+              <li class="flex justify-between bg-white/70 px-2.5 py-1.5 rounded border border-amber-200/60">
+                <span><strong>Albania (AL):</strong> 4,071 total movements</span>
+                <span class="font-mono font-bold text-rose-700">-0.733</span>
+              </li>
+              <li class="flex justify-between bg-white/70 px-2.5 py-1.5 rounded border border-amber-200/60">
+                <span><strong>Spain (ES):</strong> 751,115 total volume</span>
+                <span class="font-mono font-bold text-navy-900">+0.059</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Top Directional Corridors Table -->
+        <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200/90 shadow-sm p-6">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
+            <div>
+              <h3 class="text-base font-bold text-navy-900">Top Directional Mobility Corridors (2014–2023)</h3>
+              <p class="text-xs text-slate-500">Ranked by total cross-border movements (<code class="font-mono">SUM(count)</code> where <code class="font-mono">same_country = FALSE</code>)</p>
+            </div>
+            <input type="text" id="corridorSearch" onkeyup="filterCorridors()" placeholder="Filter country (e.g., Spain, Germany)..." class="px-3 py-1.5 text-xs border border-slate-200 rounded-lg focus:outline-none focus:border-teal-500 w-full sm:w-56" />
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                  <th class="py-2.5 px-3">Rank</th>
+                  <th class="py-2.5 px-3">Origin &rarr; Destination</th>
+                  <th class="py-2.5 px-3 text-right">Movements</th>
+                  <th class="py-2.5 px-3 text-right">Share of Intl.</th>
+                  <th class="py-2.5 px-3">Relative Volume</th>
+                </tr>
+              </thead>
+              <tbody id="corridorsTableBody" class="divide-y divide-slate-100 text-xs sm:text-sm">
+                <!-- Populated by JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 3: PIPELINE PERFORMANCE & SCALABILITY                           -->
+    <!-- =================================================================== -->
+    <section id="panel-scalability" class="hidden space-y-8">
+      <!-- Top Summary Strip -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="bg-white rounded-xl p-5 border border-slate-200/90 shadow-sm">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">4× Data &rarr; Pipeline Time</span>
+          <div class="mt-2 flex items-baseline gap-2">
+            <span class="text-3xl font-extrabold text-navy-900 font-mono">3.48×</span>
+            <span class="text-xs text-slate-600">(0.949 s &rarr; 3.303 s)</span>
+          </div>
+          <p class="text-xs text-slate-500 mt-1">Sub-proportional total growth due to fixed initialization &amp; export overhead.</p>
+        </div>
+
+        <div class="bg-white rounded-xl p-5 border border-slate-200/90 shadow-sm">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">4× Data &rarr; COPY Loading</span>
+          <div class="mt-2 flex items-baseline gap-2">
+            <span class="text-3xl font-extrabold text-teal-700 font-mono">4.32×</span>
+            <span class="text-xs text-slate-600">(0.656 s &rarr; 2.838 s)</span>
+          </div>
+          <p class="text-xs text-slate-500 mt-1">4.46 &micro;s &rarr; 4.07 &micro;s &rarr; 4.82 &micro;s per record across fractions.</p>
+        </div>
+
+        <div class="bg-white rounded-xl p-5 border border-slate-200/90 shadow-sm">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">4× Data &rarr; Table + Indexes</span>
+          <div class="mt-2 flex items-baseline gap-2">
+            <span class="text-3xl font-extrabold text-navy-900 font-mono">3.94×</span>
+            <span class="text-xs text-slate-600">(19.80 &rarr; 78.04 MiB)</span>
+          </div>
+          <p class="text-xs text-slate-500 mt-1">Linear relation growth; total DB grows 3.13× due to ~7.5 MiB catalog overhead.</p>
+        </div>
+      </div>
+
+      <!-- Charts Row -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Pipeline Stage Breakdown Chart -->
+        <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-6">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
+            <div>
+              <h3 class="text-base font-bold text-navy-900">Pipeline Execution Time Across Data Fractions</h3>
+              <p class="text-xs text-slate-500">Mean of 3 runs per size (25%, 50%, 100%) on Intel i5-1240P</p>
+            </div>
+            <div class="inline-flex rounded-lg bg-slate-100 p-1 self-start">
+              <button onclick="setScaleChartView('pipeline')" id="btn-scale-pipeline" class="px-2.5 py-1 rounded-md text-xs font-semibold bg-navy-900 text-white cursor-pointer">Full Pipeline (s)</button>
+              <button onclick="setScaleChartView('queries')" id="btn-scale-queries" class="px-2.5 py-1 rounded-md text-xs font-semibold text-slate-600 hover:text-navy-900 cursor-pointer">4 SQL Queries (ms)</button>
+            </div>
+          </div>
+          <div class="h-80 w-full">
+            <canvas id="pipelineScalingChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Disk Footprint Scaling Chart -->
+        <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-6">
+          <div class="mb-4">
+            <h3 class="text-base font-bold text-navy-900">Storage &amp; Disk Footprint Scaling (MiB)</h3>
+            <p class="text-xs text-slate-500">Raw CSV vs. Relation + Indexes vs. Total PostgreSQL Database Size</p>
+          </div>
+          <div class="h-80 w-full">
+            <canvas id="diskScalingChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Detailed Benchmark Matrix Table -->
+      <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-6">
+        <h3 class="text-base font-bold text-navy-900 mb-1">Complete Benchmark Measurements Table</h3>
+        <p class="text-xs text-slate-500 mb-4">Source: <code class="font-mono">docs/benchmarks/benchmark_summary.csv</code> (mean of 3 repetitions per dataset size; seed 42 nested sampling).</p>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="border-b-2 border-slate-200 bg-slate-50 text-[11px] font-bold uppercase tracking-wider text-slate-600">
+                <th class="py-3 px-4">Benchmark Metric</th>
+                <th class="py-3 px-4 text-right">25% Fraction</th>
+                <th class="py-3 px-4 text-right">50% Fraction</th>
+                <th class="py-3 px-4 text-right">100% Full Data</th>
+                <th class="py-3 px-4 text-right">4× Growth Ratio</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100 font-mono text-xs">
+              <tr>
+                <td class="py-2.5 px-4 font-sans font-semibold text-slate-800">Records Loaded</td>
+                <td class="py-2.5 px-4 text-right">147,027</td>
+                <td class="py-2.5 px-4 text-right">294,054</td>
+                <td class="py-2.5 px-4 text-right font-bold text-navy-900">588,109</td>
+                <td class="py-2.5 px-4 text-right text-slate-500">4.00×</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 px-4 font-sans text-slate-700">Input CSV File Size (MiB)</td>
+                <td class="py-2.5 px-4 text-right">4.50</td>
+                <td class="py-2.5 px-4 text-right">9.00</td>
+                <td class="py-2.5 px-4 text-right">17.44</td>
+                <td class="py-2.5 px-4 text-right text-slate-500">3.88×*</td>
+              </tr>
+              <tr class="bg-teal-50/40">
+                <td class="py-2.5 px-4 font-sans font-semibold text-navy-900">PostgreSQL COPY Loading (s)</td>
+                <td class="py-2.5 px-4 text-right">0.656</td>
+                <td class="py-2.5 px-4 text-right">1.197</td>
+                <td class="py-2.5 px-4 text-right font-bold text-teal-800">2.838</td>
+                <td class="py-2.5 px-4 text-right font-bold text-teal-800">4.32×</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 px-4 font-sans text-slate-700">Loading Cost per Record (&micro;s)</td>
+                <td class="py-2.5 px-4 text-right">4.46</td>
+                <td class="py-2.5 px-4 text-right">4.07</td>
+                <td class="py-2.5 px-4 text-right">4.82</td>
+                <td class="py-2.5 px-4 text-right text-slate-500">1.08×</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 px-4 font-sans text-slate-700">ANALYZE mobility Statistics (s)</td>
+                <td class="py-2.5 px-4 text-right">0.107</td>
+                <td class="py-2.5 px-4 text-right">0.122</td>
+                <td class="py-2.5 px-4 text-right">0.142</td>
+                <td class="py-2.5 px-4 text-right text-slate-500">1.33×</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 px-4 font-sans text-slate-700">SQL Query 1: Annual Mobility (ms)</td>
+                <td class="py-2.5 px-4 text-right">17.66</td>
+                <td class="py-2.5 px-4 text-right">27.78</td>
+                <td class="py-2.5 px-4 text-right">40.38</td>
+                <td class="py-2.5 px-4 text-right text-slate-500">2.29×</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 px-4 font-sans text-slate-700">SQL Query 2: Country Balance (ms)</td>
+                <td class="py-2.5 px-4 text-right">49.45</td>
+                <td class="py-2.5 px-4 text-right">63.13</td>
+                <td class="py-2.5 px-4 text-right">87.44</td>
+                <td class="py-2.5 px-4 text-right text-slate-500">1.77×</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 px-4 font-sans text-slate-700">SQL Query 3: Relative Imbalance NMBI (ms)</td>
+                <td class="py-2.5 px-4 text-right">50.82</td>
+                <td class="py-2.5 px-4 text-right">61.34</td>
+                <td class="py-2.5 px-4 text-right">88.65</td>
+                <td class="py-2.5 px-4 text-right text-slate-500">1.74×</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 px-4 font-sans text-slate-700">SQL Query 4: Bilateral Flows (ms)</td>
+                <td class="py-2.5 px-4 text-right">30.73</td>
+                <td class="py-2.5 px-4 text-right">38.78</td>
+                <td class="py-2.5 px-4 text-right">58.76</td>
+                <td class="py-2.5 px-4 text-right text-slate-500">1.91×</td>
+              </tr>
+              <tr class="bg-navy-900/5 font-bold">
+                <td class="py-3 px-4 font-sans text-navy-900">Total Benchmark Pipeline (s) [Min–Max]</td>
+                <td class="py-3 px-4 text-right text-navy-900">0.949 <span class="font-normal text-slate-500">[0.924–0.997]</span></td>
+                <td class="py-3 px-4 text-right text-navy-900">1.551 <span class="font-normal text-slate-500">[1.496–1.603]</span></td>
+                <td class="py-3 px-4 text-right text-navy-900">3.303 <span class="font-normal text-slate-500">[3.176–3.493]</span></td>
+                <td class="py-3 px-4 text-right text-navy-900">3.48×</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 px-4 font-sans text-slate-700">Table + Constraint Indexes Size (MiB)</td>
+                <td class="py-2.5 px-4 text-right">19.80</td>
+                <td class="py-2.5 px-4 text-right">38.89</td>
+                <td class="py-2.5 px-4 text-right">78.04</td>
+                <td class="py-2.5 px-4 text-right text-slate-500">3.94×</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 px-4 font-sans font-semibold text-slate-800">Total Database Size on Disk (MiB)</td>
+                <td class="py-2.5 px-4 text-right">27.33</td>
+                <td class="py-2.5 px-4 text-right">46.43</td>
+                <td class="py-2.5 px-4 text-right font-bold text-navy-900">85.58</td>
+                <td class="py-2.5 px-4 text-right text-slate-500">3.13×</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="mt-3 text-[11px] text-slate-500">
+          *Note: 25% and 50% sample files were written with Python <code class="font-mono">csv.writer</code> (<code class="font-mono">\r\n</code> endings), making them ~1 byte/row larger than exact fractions of the <code class="font-mono">\n</code> original CSV.
+        </p>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 4: MEMORY & INDEX OPTIMIZATION                                  -->
+    <!-- =================================================================== -->
+    <section id="panel-optimization" class="hidden space-y-8">
+      <!-- Container Memory Section -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200/90 shadow-sm p-6">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
+            <div>
+              <h2 class="text-lg font-bold text-navy-900">Container Peak Memory Across 3 Full-Data Runs</h2>
+              <p class="text-xs text-slate-500">Measured via <code class="font-mono">scripts/measure_memory.py</code> on fresh containers (Docker RAM limit: 7.57 GiB)</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-md bg-teal-50 text-teal-800 font-mono text-xs font-semibold self-start">
+              &lt; 3.7% of Docker RAM
+            </span>
+          </div>
+          <div class="h-80 w-full">
+            <canvas id="memoryChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Memory Telemetry Explanation -->
+        <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-6 flex flex-col justify-between">
+          <div>
+            <h3 class="text-base font-bold text-navy-900 mb-3">Telemetry Metric Distinction</h3>
+            <div class="space-y-3 text-xs text-slate-600">
+              <div class="p-3.5 rounded-xl bg-navy-900/5 border border-navy-900/10">
+                <div class="font-bold text-navy-900 flex justify-between">
+                  <span>DB docker stats Max</span>
+                  <span class="font-mono text-teal-700">109.83 MiB mean</span>
+                </div>
+                <p class="mt-1 leading-relaxed">
+                  Excludes inactive OS page cache; closely reflects active PostgreSQL process memory (105.50–115.80 MiB across runs).
+                </p>
+              </div>
+
+              <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
+                <div class="font-bold text-slate-800 flex justify-between">
+                  <span>DB cgroup memory.peak</span>
+                  <span class="font-mono text-navy-800">239.93 MiB mean</span>
+                </div>
+                <p class="mt-1 leading-relaxed">
+                  Kernel high-water mark including filesystem page cache charged to the container during bulk <code class="font-mono">COPY</code> writes.
+                </p>
+              </div>
+
+              <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
+                <div class="font-bold text-slate-800 flex justify-between">
+                  <span>Pipeline cgroup peak</span>
+                  <span class="font-mono text-navy-800">59.82 MiB mean</span>
+                </div>
+                <p class="mt-1 leading-relaxed">
+                  Run 1 (110.21 MiB) absorbed initial host page cache on first file read; Runs 2 &amp; 3 stabilized at ~34.6 MiB because streaming <code class="font-mono">COPY</code> avoids materializing a DataFrame.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-4 pt-3 border-t border-slate-100 text-[11px] text-slate-500">
+            Host Hardware: Intel Core i5-1240P (12 cores / 16 threads), 15.63 GiB Host RAM, WSL 2.
+          </div>
+        </div>
+      </div>
+
+      <!-- Selective Partial Composite Index Experiment -->
+      <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-6">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 mb-6">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-teal-700">Query Optimization Experiment</span>
+            <h2 class="text-lg font-bold text-navy-900 mt-0.5">Partial Composite Index: Sequential Scan vs. Index Scan</h2>
+            <p class="text-xs sm:text-sm text-slate-600 mt-1">
+              Target workload: Aggregating destination mobility for <code class="font-mono bg-slate-100 px-1.5 py-0.5 rounded text-navy-900">origin_country = 'AL' AND year = 2022 AND same_country = FALSE</code> (3 warmed runs via <code class="font-mono">EXPLAIN ANALYZE</code>).
+            </p>
+          </div>
+          <div class="bg-navy-950 text-teal-300 font-mono text-xs px-4 py-3 rounded-xl border border-navy-800 overflow-x-auto shrink-0">
+            CREATE INDEX idx_mobility_benchmark ON mobility (origin_country, year) WHERE same_country = FALSE;
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-center">
+          <!-- Chart -->
+          <div class="lg:col-span-2 h-72 w-full">
+            <canvas id="indexBenchmarkChart"></canvas>
+          </div>
+
+          <!-- Trade-off & Architectural Decision Card -->
+          <div class="space-y-4">
+            <div class="p-4 rounded-xl bg-gradient-to-br from-navy-900 to-navy-800 text-white">
+              <div class="text-xs uppercase tracking-wider text-teal-300 font-semibold">Server Execution Speedup</div>
+              <div class="text-4xl font-extrabold font-mono mt-1">323.03×</div>
+              <div class="mt-2 text-xs text-slate-300 flex justify-between border-t border-white/10 pt-2">
+                <span>Seq Scan: <strong>23.689 ms</strong></span>
+                <span>Index Scan: <strong>0.0733 ms</strong></span>
+              </div>
+            </div>
+
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-2">
+              <div class="flex justify-between">
+                <span class="text-slate-500">Index Storage Overhead</span>
+                <span class="font-mono font-bold text-navy-900">+3.984 MiB</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-slate-500">Index Creation Time</span>
+                <span class="font-mono font-bold text-navy-900">0.339 s</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-slate-500">Schema Decision</span>
+                <span class="font-semibold text-amber-700">Rolled Back (Not Kept)</span>
+              </div>
+              <p class="pt-2 border-t border-slate-200 text-slate-600 leading-relaxed">
+                <strong>Engineering Rationale:</strong> Because the 4 core analytical exports aggregate 99.85% of the table (<code class="font-mono">same_country = FALSE</code>), PostgreSQL rightly prefers Sequential Scans for them. Keeping the index would add 3.98 MiB disk and write overhead without accelerating batch exports.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-slate-200 py-5 mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <div>
+        <strong>Erasmus+ Mobility Explorer</strong> • Alua Ilyassova • LUISS Guido Carli University (CIDS 2026–2027)
+      </div>
+      <div>
+        Data: Väisänen et al. (2025) Zenodo v1.1 (DOI: 10.5281/zenodo.16737523)
+      </div>
+    </div>
+  </footer>
+
+  <!-- Interactive Dashboard Logic -->
+  <script>
+    // =========================================================================
+    // 1. TAB SWITCHING LOGIC
+    // =========================================================================
+    const tabs = ['overview', 'domain', 'scalability', 'optimization'];
+
+    function switchTab(selected) {
+      tabs.forEach(tab => {
+        const panel = document.getElementById(`panel-${tab}`);
+        const btn = document.getElementById(`tab-btn-${tab}`);
+        if (tab === selected) {
+          panel.classList.remove('hidden');
+          btn.classList.add('active');
+          btn.classList.remove('text-slate-300', 'hover:text-white', 'hover:bg-white/10');
+          btn.setAttribute('aria-selected', 'true');
+        } else {
+          panel.classList.add('hidden');
+          btn.classList.remove('active');
+          btn.classList.add('text-slate-300', 'hover:text-white', 'hover:bg-white/10');
+          btn.setAttribute('aria-selected', 'false');
+        }
+      });
+    }
+
+    // =========================================================================
+    // 2. ARCHITECTURE INTERACTIVE INSPECTOR (TAB 1)
+    // =========================================================================
+    const archDetails = [
+      {
+        title: "Stage 01 — Zenodo v1.1 Public Dataset & MD5 Verification",
+        badge: "Data Acquisition",
+        summary: "Automatically downloads Erasmus_2014-2023_aggregate_NUTS.csv (18,287,184 bytes / 17.44 MiB) over HTTPS only if missing or invalid on disk.",
+        specs: [
+          ["Source Licence", "CC BY 4.0 (Väisänen et al., 2025)"],
+          ["Checksum Guard", "MD5 048259d0c7fad5e792e13d0642aee0d8 verified prior to atomic file replacement"],
+          ["Schema Shape", "5 semicolon-separated columns: OD_ID, ORIGIN, DESTINATION, YEAR, COUNT"]
+        ]
+      },
+      {
+        title: "Stage 02 — Python 3.12 Pipeline Container (uv Locked)",
+        badge: "Orchestration & Ingestion",
+        summary: "Executes the 5-stage workflow (Acquire -> Initialize -> Load -> Validate -> Analyze) without materializing a full pandas DataFrame in production.",
+        specs: [
+          ["Dependency Lock", "uv sync --locked --no-dev --no-install-project (excludes Jupyter/ipykernel)"],
+          ["Bulk Ingestion", "Streaming PostgreSQL COPY inside a single atomic transaction (automatic rollback on error)"],
+          ["Container Lifecycle", "Waits for db service_healthy, runs to completion, and exits with code 0"]
+        ]
+      },
+      {
+        title: "Stage 03 — PostgreSQL 16 Relational Storage & Integrity",
+        badge: "Database Engine",
+        summary: "Stores all 588,109 regional flow records with strict domain constraints and stored generated columns to centralize country extraction.",
+        specs: [
+          ["Integrity Rules", "NOT NULL, CHECK (year 2014–2023, count > 0), UNIQUE(origin, destination, year)"],
+          ["Generated Columns", "origin_country, dest_country, same_region, same_country (STORED)"],
+          ["Persistence & Network", "Named volume postgres_data; bound strictly to 127.0.0.1:POSTGRES_HOST_PORT"]
+        ]
+      },
+      {
+        title: "Stage 04 — Four SQL Analytical Workloads & CSV Exports",
+        badge: "Analytical Processing",
+        summary: "Executes four SQL queries utilizing CTEs, FULL OUTER JOIN, COALESCE, and NULLIF, exporting deterministic CSVs to data/processed/sql/.",
+        specs: [
+          ["annual_mobility.csv", "10 rows • Yearly SUM(count) & COUNT(*) (40.38 ms mean)"],
+          ["country_balance.csv", "37 rows • Incoming, outgoing & net balance (87.44 ms mean)"],
+          ["relative_imbalance.csv & bilateral_flows.csv", "37 rows (NMBI, 88.65 ms) & 1,217 directional pairs (58.76 ms)"]
+        ]
+      },
+      {
+        title: "Stage 05 — Independent Local Jupyter + Pandas Cross-Validation",
+        badge: "Correctness Verification",
+        summary: "Runs locally outside the production container to recompute all four tables directly from the raw CSV using pandas and verify exact agreement.",
+        specs: [
+          ["Comparison Method", "pandas.testing.assert_frame_equal with numerical tolerance after key sorting"],
+          ["Conservation Laws", "Sum(Incoming) = Sum(Outgoing) = Sum(Bilateral) = 2,551,560; Sum(Net Balance) = 0"],
+          ["Final Status", "All 4 analytical tables passed verification in notebook 02_cids_report.ipynb"]
+        ]
+      }
+    ];
+
+    function selectArchNode(idx) {
+      for (let i = 0; i < 5; i++) {
+        const el = document.getElementById(`arch-node-${i}`);
+        if (i === idx) el.classList.add('selected');
+        else el.classList.remove('selected');
+      }
+      const item = archDetails[idx];
+      const box = document.getElementById('arch-detail-box');
+      box.innerHTML = `
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-3 border-b border-navy-800">
+          <div class="flex items-center gap-2.5">
+            <span class="px-2.5 py-0.5 rounded bg-teal-500/20 text-teal-300 border border-teal-500/30 text-xs font-semibold">${item.badge}</span>
+            <h4 class="font-bold text-white text-sm sm:text-base">${item.title}</h4>
+          </div>
+        </div>
+        <p class="text-xs sm:text-sm text-slate-300 mt-3 leading-relaxed">${item.summary}</p>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mt-4">
+          ${item.specs.map(([k, v]) => `
+            <div class="bg-white/5 rounded-lg p-3 border border-white/10">
+              <div class="text-[11px] uppercase tracking-wider text-teal-300 font-semibold">${k}</div>
+              <div class="text-xs text-slate-200 mt-1 font-mono leading-snug">${v}</div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+    selectArchNode(0);
+
+    // =========================================================================
+    // 3. TAB 2 CHARTS & TABLE: ERASMUS+ DOMAIN RESULTS
+    // =========================================================================
+    const annualYears = ['2014', '2015', '2016', '2017', '2018', '2019', '2020', '2021', '2022', '2023'];
+    const annualCounts = [164107, 271459, 281644, 289627, 299374, 299401, 156916, 244404, 266857, 277771];
+
+    let annualChart;
+    function renderAnnualChart(type = 'bar') {
+      const ctx = document.getElementById('annualMobilityChart').getContext('2d');
+      if (annualChart) annualChart.destroy();
+
+      const barColors = annualYears.map(y => y === '2020' ? '#e11d48' : (y === '2019' || y === '2023' ? '#0d9488' : '#162d56'));
+
+      annualChart = new Chart(ctx, {
+        type: type,
+        data: {
+          labels: annualYears,
+          datasets: [{
+            label: 'International Mobility Movements',
+            data: annualCounts,
+            backgroundColor: type === 'bar' ? barColors : 'rgba(13, 148, 136, 0.16)',
+            borderColor: type === 'bar' ? barColors : '#0d9488',
+            borderWidth: type === 'bar' ? 0 : 3,
+            borderRadius: type === 'bar' ? 6 : 0,
+            fill: type === 'line',
+            tension: 0.3,
+            pointBackgroundColor: barColors,
+            pointRadius: 5
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => ` ${ctx.parsed.y.toLocaleString()} movements`
+              }
+            }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              grid: { color: '#e2e8f0' },
+              ticks: {
+                callback: (val) => (val / 1000) + 'k'
+              }
+            },
+            x: {
+              grid: { display: false }
+            }
+          }
+        }
+      });
+    }
+
+    function setAnnualChartType(type) {
+      document.getElementById('btn-annual-bar').className = type === 'bar'
+        ? 'px-3 py-1.5 rounded-md text-xs font-semibold bg-navy-900 text-white cursor-pointer'
+        : 'px-3 py-1.5 rounded-md text-xs font-semibold text-slate-600 hover:text-navy-900 cursor-pointer';
+      document.getElementById('btn-annual-line').className = type === 'line'
+        ? 'px-3 py-1.5 rounded-md text-xs font-semibold bg-navy-900 text-white cursor-pointer'
+        : 'px-3 py-1.5 rounded-md text-xs font-semibold text-slate-600 hover:text-navy-900 cursor-pointer';
+      renderAnnualChart(type);
+    }
+
+    // Country Data
+    const topCountries = [
+      { name: 'Spain (ES)', incoming: 397720, outgoing: 353395, net: 44325 },
+      { name: 'France (FR)', incoming: 236989, outgoing: 366996, net: -130007 },
+      { name: 'Germany (DE)', incoming: 252551, outgoing: 347870, net: -95319 },
+      { name: 'Italy (IT)', incoming: 228882, outgoing: 325020, net: -96138 },
+      { name: 'United Kingdom (UK)', incoming: 183911, outgoing: 110445, net: 73466 },
+      { name: 'Poland (PL)', incoming: 131078, outgoing: 107078, net: 24000 },
+      { name: 'Netherlands (NL)', incoming: 110625, outgoing: 124699, net: -14074 },
+      { name: 'Portugal (PT)', incoming: 123622, outgoing: 77095, net: 46527 },
+      { name: 'Türkiye (TR)', incoming: 38857, outgoing: 118900, net: -80043 },
+      { name: 'Sweden (SE)', incoming: 87388, outgoing: 37102, net: 50286 }
+    ];
+
+    let countryChart;
+    function renderCountryChart(mode = 'inout') {
+      const ctx = document.getElementById('countryBalanceChart').getContext('2d');
+      if (countryChart) countryChart.destroy();
+
+      if (mode === 'inout') {
+        countryChart = new Chart(ctx, {
+          type: 'bar',
+          data: {
+            labels: topCountries.map(c => c.name),
+            datasets: [
+              {
+                label: 'Incoming (Received)',
+                data: topCountries.map(c => c.incoming),
+                backgroundColor: '#0d9488',
+                borderRadius: 4
+              },
+              {
+                label: 'Outgoing (Sent)',
+                data: topCountries.map(c => c.outgoing),
+                backgroundColor: '#162d56',
+                borderRadius: 4
+              }
+            ]
+          },
+          options: {
+            indexAxis: 'y',
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { position: 'top' },
+              tooltip: {
+                callbacks: {
+                  label: (ctx) => ` ${ctx.dataset.label}: ${ctx.parsed.x.toLocaleString()}`
+                }
+              }
+            },
+            scales: {
+              x: {
+                grid: { color: '#e2e8f0' },
+                ticks: { callback: (v) => (v / 1000) + 'k' }
+              },
+              y: { grid: { display: false } }
+            }
+          }
+        });
+      } else {
+        const sortedNet = [...topCountries].sort((a, b) => b.net - a.net);
+        countryChart = new Chart(ctx, {
+          type: 'bar',
+          data: {
+            labels: sortedNet.map(c => c.name),
+            datasets: [{
+              label: 'Net Balance (Incoming - Outgoing)',
+              data: sortedNet.map(c => c.net),
+              backgroundColor: sortedNet.map(c => c.net >= 0 ? '#0d9488' : '#e11d48'),
+              borderRadius: 4
+            }]
+          },
+          options: {
+            indexAxis: 'y',
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                callbacks: {
+                  label: (ctx) => {
+                    const v = ctx.parsed.x;
+                    return ` Net Balance: ${v > 0 ? '+' : ''}${v.toLocaleString()} movements`;
+                  }
+                }
+              }
+            },
+            scales: {
+              x: {
+                grid: { color: '#e2e8f0' },
+                ticks: { callback: (v) => (v > 0 ? '+' : '') + (v / 1000) + 'k' }
+              },
+              y: { grid: { display: false } }
+            }
+          }
+        });
+      }
+    }
+
+    function setCountryChartMode(mode) {
+      document.getElementById('btn-country-inout').className = mode === 'inout'
+        ? 'px-3 py-1.5 rounded-md text-xs font-semibold bg-navy-900 text-white cursor-pointer'
+        : 'px-3 py-1.5 rounded-md text-xs font-semibold text-slate-600 hover:text-navy-900 cursor-pointer';
+      document.getElementById('btn-country-net').className = mode === 'net'
+        ? 'px-3 py-1.5 rounded-md text-xs font-semibold bg-navy-900 text-white cursor-pointer'
+        : 'px-3 py-1.5 rounded-md text-xs font-semibold text-slate-600 hover:text-navy-900 cursor-pointer';
+      renderCountryChart(mode);
+    }
+
+    // Top Bilateral Corridors Table
+    const corridors = [
+      { rank: 1, pair: 'Italy (IT) → Spain (ES)', count: 99230 },
+      { rank: 2, pair: 'Spain (ES) → Italy (IT)', count: 80738 },
+      { rank: 3, pair: 'France (FR) → Spain (ES)', count: 64966 },
+      { rank: 4, pair: 'Germany (DE) → Spain (ES)', count: 58997 },
+      { rank: 5, pair: 'Germany (DE) → France (FR)', count: 47606 },
+      { rank: 6, pair: 'France (FR) → United Kingdom (UK)', count: 43283 },
+      { rank: 7, pair: 'France (FR) → Germany (DE)', count: 41770 },
+      { rank: 8, pair: 'Italy (IT) → France (FR)', count: 41013 },
+      { rank: 9, pair: 'Italy (IT) → Germany (DE)', count: 35388 }
+    ];
+
+    function renderCorridorsTable(filterText = '') {
+      const tbody = document.getElementById('corridorsTableBody');
+      const totalIntl = 2551560;
+      const maxCount = corridors[0].count;
+      const filtered = corridors.filter(c => c.pair.toLowerCase().includes(filterText.toLowerCase()));
+
+      tbody.innerHTML = filtered.map(c => {
+        const share = ((c.count / totalIntl) * 100).toFixed(2);
+        const pctWidth = Math.round((c.count / maxCount) * 100);
+        return `
+          <tr class="hover:bg-slate-50/80">
+            <td class="py-2.5 px-3 font-mono text-xs text-slate-500">#${c.rank}</td>
+            <td class="py-2.5 px-3 font-semibold text-navy-900">${c.pair}</td>
+            <td class="py-2.5 px-3 text-right font-mono font-bold text-slate-800">${c.count.toLocaleString()}</td>
+            <td class="py-2.5 px-3 text-right font-mono text-xs text-slate-500">${share}%</td>
+            <td class="py-2.5 px-3 w-36">
+              <div class="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
+                <div class="bg-teal-600 h-2 rounded-full" style="width: ${pctWidth}%"></div>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function filterCorridors() {
+      const val = document.getElementById('corridorSearch').value;
+      renderCorridorsTable(val);
+    }
+
+    // =========================================================================
+    // 4. TAB 3 CHARTS: SCALABILITY & DISK FOOTPRINT
+    // =========================================================================
+    const fractions = ['25% (147,027 rows)', '50% (294,054 rows)', '100% (588,109 rows)'];
+    let pipelineScaleChart;
+
+    function renderPipelineScaleChart(view = 'pipeline') {
+      const ctx = document.getElementById('pipelineScalingChart').getContext('2d');
+      if (pipelineScaleChart) pipelineScaleChart.destroy();
+
+      if (view === 'pipeline') {
+        pipelineScaleChart = new Chart(ctx, {
+          type: 'bar',
+          data: {
+            labels: fractions,
+            datasets: [
+              {
+                label: 'COPY Loading (s)',
+                data: [0.656, 1.197, 2.838],
+                backgroundColor: '#0d9488',
+                borderRadius: 4
+              },
+              {
+                label: 'ANALYZE Stats (s)',
+                data: [0.107, 0.122, 0.142],
+                backgroundColor: '#38bdf8',
+                borderRadius: 4
+              },
+              {
+                label: '4 SQL Exports + Init/Val (s)',
+                data: [0.186, 0.232, 0.323],
+                backgroundColor: '#162d56',
+                borderRadius: 4
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { position: 'top' },
+              tooltip: {
+                callbacks: {
+                  footer: (items) => {
+                    const totals = [0.949, 1.551, 3.303];
+                    return `Total Benchmark Pipeline: ${totals[items[0].dataIndex]} s`;
+                  }
+                }
+              }
+            },
+            scales: {
+              x: { stacked: true, grid: { display: false } },
+              y: {
+                stacked: true,
+                title: { display: true, text: 'Seconds (s)' },
+                grid: { color: '#e2e8f0' }
+              }
+            }
+          }
+        });
+      } else {
+        pipelineScaleChart = new Chart(ctx, {
+          type: 'line',
+          data: {
+            labels: fractions,
+            datasets: [
+              {
+                label: 'Relative Imbalance (NMBI)',
+                data: [50.82, 61.34, 88.65],
+                borderColor: '#0f1f3d',
+                backgroundColor: '#0f1f3d',
+                tension: 0.2,
+                pointRadius: 5
+              },
+              {
+                label: 'Country Balance',
+                data: [49.45, 63.13, 87.44],
+                borderColor: '#0d9488',
+                backgroundColor: '#0d9488',
+                tension: 0.2,
+                pointRadius: 5
+              },
+              {
+                label: 'Bilateral Flows',
+                data: [30.73, 38.78, 58.76],
+                borderColor: '#0284c7',
+                backgroundColor: '#0284c7',
+                tension: 0.2,
+                pointRadius: 5
+              },
+              {
+                label: 'Annual Mobility',
+                data: [17.66, 27.78, 40.38],
+                borderColor: '#64748b',
+                backgroundColor: '#64748b',
+                tension: 0.2,
+                pointRadius: 5
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { position: 'top' } },
+            scales: {
+              x: { grid: { display: false } },
+              y: {
+                beginAtZero: true,
+                title: { display: true, text: 'Execution + CSV Export (ms)' },
+                grid: { color: '#e2e8f0' }
+              }
+            }
+          }
+        });
+      }
+    }
+
+    function setScaleChartView(view) {
+      document.getElementById('btn-scale-pipeline').className = view === 'pipeline'
+        ? 'px-2.5 py-1 rounded-md text-xs font-semibold bg-navy-900 text-white cursor-pointer'
+        : 'px-2.5 py-1 rounded-md text-xs font-semibold text-slate-600 hover:text-navy-900 cursor-pointer';
+      document.getElementById('btn-scale-queries').className = view === 'queries'
+        ? 'px-2.5 py-1 rounded-md text-xs font-semibold bg-navy-900 text-white cursor-pointer'
+        : 'px-2.5 py-1 rounded-md text-xs font-semibold text-slate-600 hover:text-navy-900 cursor-pointer';
+      renderPipelineScaleChart(view);
+    }
+
+    function renderDiskScalingChart() {
+      const ctx = document.getElementById('diskScalingChart').getContext('2d');
+      new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: fractions,
+          datasets: [
+            {
+              label: 'Source CSV Size (MiB)',
+              data: [4.50, 9.00, 17.44],
+              backgroundColor: '#94a3b8',
+              borderRadius: 4
+            },
+            {
+              label: 'Table + Constraint Indexes (MiB)',
+              data: [19.80, 38.89, 78.04],
+              backgroundColor: '#0d9488',
+              borderRadius: 4
+            },
+            {
+              label: 'Total PostgreSQL DB Size (MiB)',
+              data: [27.33, 46.43, 85.58],
+              backgroundColor: '#162d56',
+              borderRadius: 4
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: 'top' },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => ` ${ctx.dataset.label}: ${ctx.parsed.y.toFixed(2)} MiB`
+              }
+            }
+          },
+          scales: {
+            x: { grid: { display: false } },
+            y: {
+              beginAtZero: true,
+              title: { display: true, text: 'Storage Footprint (MiB)' },
+              grid: { color: '#e2e8f0' }
+            }
+          }
+        }
+      });
+    }
+
+    // =========================================================================
+    // 5. TAB 4 CHARTS: CONTAINER MEMORY & INDEX EXPERIMENT
+    // =========================================================================
+    function renderMemoryChart() {
+      const ctx = document.getElementById('memoryChart').getContext('2d');
+      new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: ['Run 1 (Cold Host Cache)', 'Run 2', 'Run 3', '3-Run Mean'],
+          datasets: [
+            {
+              label: 'Pipeline cgroup peak (MiB)',
+              data: [110.21, 34.57, 34.68, 59.82],
+              backgroundColor: '#38bdf8',
+              borderRadius: 4
+            },
+            {
+              label: 'PostgreSQL docker stats max (MiB)',
+              data: [115.80, 108.20, 105.50, 109.83],
+              backgroundColor: '#0d9488',
+              borderRadius: 4
+            },
+            {
+              label: 'PostgreSQL cgroup peak (MiB)',
+              data: [287.03, 266.97, 165.79, 239.93],
+              backgroundColor: '#162d56',
+              borderRadius: 4
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: 'top' },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => ` ${ctx.dataset.label}: ${ctx.parsed.y.toFixed(2)} MiB`
+              }
+            }
+          },
+          scales: {
+            x: { grid: { display: false } },
+            y: {
+              beginAtZero: true,
+              title: { display: true, text: 'Peak Memory (MiB)' },
+              grid: { color: '#e2e8f0' }
+            }
+          }
+        }
+      });
+    }
+
+    function renderIndexBenchmarkChart() {
+      const ctx = document.getElementById('indexBenchmarkChart').getContext('2d');
+      new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: ['Run 1', 'Run 2', 'Run 3', 'Mean Execution'],
+          datasets: [
+            {
+              label: 'Baseline: Sequential Scan (ms)',
+              data: [23.888, 24.498, 22.681, 23.689],
+              backgroundColor: '#162d56',
+              borderRadius: 5
+            },
+            {
+              label: 'Partial Composite Index: Index Scan (ms)',
+              data: [0.077, 0.080, 0.063, 0.0733],
+              backgroundColor: '#0d9488',
+              borderRadius: 5
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: 'top' },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => ` ${ctx.dataset.label}: ${ctx.parsed.y} ms`
+              }
+            }
+          },
+          scales: {
+            x: { grid: { display: false } },
+            y: {
+              beginAtZero: true,
+              title: { display: true, text: 'Server-Side Execution Time (ms)' },
+              grid: { color: '#e2e8f0' }
+            }
+          }
+        }
+      });
+    }
+
+    // Initialize all charts and tables on window load
+    window.addEventListener('DOMContentLoaded', () => {
+      renderAnnualChart('bar');
+      renderCountryChart('inout');
+      renderCorridorsTable();
+      renderPipelineScaleChart('pipeline');
+      renderDiskScalingChart();
+      renderMemoryChart();
+      renderIndexBenchmarkChart();
+    });
+  </script>
+</body>
+</html>

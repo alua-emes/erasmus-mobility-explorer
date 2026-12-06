@@ -36,3 +36,4 @@ Thumbs.db
 
 # Project backups
 /version1/
+*.backup.ipynb

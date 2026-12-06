@@ -8,6 +8,12 @@ Individual project for *Computational Infrastructures for Data Science* (CIDS), 
 
 **Individual project** by Alua Ilyassova, completed as part of the CIDS course (non-attending student). Expected workload: approximately 30 hours.
 
+## Interactive Dashboard
+
+Explore the analytical findings, architecture overview, and benchmark measurements in the interactive dashboard:
+- **Live URL (GitHub Pages):** https://alua-emes.github.io/erasmus-mobility-explorer/dashboard.html
+- **Local file:** `docs/dashboard.html` (open directly in any browser without a server)
+
 ## How to run
 
 Requirements: Docker Desktop (or Docker Engine with Compose) and Git. Nothing else needs to be installed.
@@ -46,7 +52,7 @@ More details: `docs/data_sources.md`.
 The database enforces data integrity through a primary key, NOT NULL constraints, valid year ranges, positive mobility counts and a unique constraint on the origin–destination–year combination at the regional level.
 Four stored generated columns derive country codes and geographical indicators directly from the original regional codes. This reduces repetitive transformations and simplifies analytical queries.
 4. **Processing.** In SQL: annual international mobility, incoming and outgoing mobility per country (net balance), a normalised balance index, and bilateral country-to-country flows. Domestic flows are excluded from the international analysis.
-5. **Output.** Four CSV files in `data/processed/sql/` and a report notebook, `notebooks/02_cids_report.ipynb`, with the reference analysis, the SQL cross-check and the measurement tables.
+5. **Output.** Four CSV files in `data/processed/sql/`, a static interactive HTML dashboard (`docs/dashboard.html`), and a report notebook (`notebooks/02_cids_report.ipynb`) with the reference analysis, the SQL cross-check, and the measurement tables.
 6. **Measurements.** Time and disk at 25%, 50% and 100% of the data, three runs each; container peak memory on the full data, three runs; and an index experiment (see below).
 
 ## Architecture
@@ -60,6 +66,7 @@ flowchart LR
     end
     P -- "4 CSV files" --> O["data/processed/sql/"]
     O --> N["Local Jupyter notebook<br/>(report)"]
+    O --> W["Interactive dashboard<br/>(docs/dashboard.html)"]
 ```
 
 - `db`: official `postgres:16` image, data stored in the named volume `postgres_data`, with a healthcheck (`pg_isready -h localhost`).
@@ -221,6 +228,7 @@ erasmus-mobility-explorer/
 ├── data/                          # local inputs and generated outputs
 ├── docs/
 │   ├── benchmarks/                 # recorded measurement CSV files
+│   ├── dashboard.html              # interactive HTML results dashboard
 │   └── data_sources.md
 ├── notebooks/02_cids_report.ipynb  # analysis and performance report
 ├── sql/                            # schema.sql, analysis.sql;
